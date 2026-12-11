@@ -11,7 +11,7 @@ what was discarded, and why. Each section maps to a concrete area of the codebas
 |---|---|---|---|
 | R1 | [cohnen/mcp-google-ads](https://github.com/cohnen/mcp-google-ads) | Ernesto Cohnen / ixigo | MIT |
 | R2 | [googleads/google-ads-mcp](https://github.com/googleads/google-ads-mcp) | Google LLC | Apache 2.0 |
-| R3 | [google-marketing-solutions/google_ads_mcp](https://github.com/google-marketing-solutions/google_ads_mcp) | Google LLC | Apache 2.0 |
+| R3 | google-marketing-solutions/google_ads_mcp | Google LLC | Apache 2.0 |
 | R4 | [gomarble-ai/google-ads-mcp-server](https://github.com/gomarble-ai/google-ads-mcp-server) | GoMarble AI | MIT |
 
 ---

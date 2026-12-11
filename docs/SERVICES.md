@@ -316,10 +316,10 @@ MCP_SERVER_URL=http://localhost:8000/mcp
 | FastMCP server framework | jlowin/fastmcp | Apache 2.0 | https://github.com/jlowin/fastmcp |
 | MCP protocol specification | Anthropic | MIT | https://github.com/modelcontextprotocol/specification |
 | MCP singleton + import side-effects pattern | `googleads/google-ads-mcp` | Apache 2.0 | https://github.com/googleads/google-ads-mcp |
-| Remote OAuth provider (GoogleProvider/GoogleTokenVerifier) | `google-marketing-solutions/google_ads_mcp` | Apache 2.0 | https://github.com/google-marketing-solutions/google_ads_mcp |
-| Doc-serving tools pattern (get_gaql_reference) | `google-marketing-solutions/google_ads_mcp` | Apache 2.0 | https://github.com/google-marketing-solutions/google_ads_mcp |
+| Remote OAuth provider (GoogleProvider/GoogleTokenVerifier) | `google-marketing-solutions/google_ads_mcp` | Apache 2.0 | No longer public |
+| Doc-serving tools pattern (get_gaql_reference) | `google-marketing-solutions/google_ads_mcp` | Apache 2.0 | No longer public |
 | search_stream + field_mask.paths pattern | `googleads/google-ads-mcp` | Apache 2.0 | https://github.com/googleads/google-ads-mcp |
-| omit_unselected_resource_names preprocessing | `google-marketing-solutions/google_ads_mcp` | Apache 2.0 | https://github.com/google-marketing-solutions/google_ads_mcp |
+| omit_unselected_resource_names preprocessing | `google-marketing-solutions/google_ads_mcp` | Apache 2.0 | No longer public |
 | Dual transport (stdio + streamable-http) | `gomarble-ai/google-ads-mcp-server` | MIT | https://github.com/gomarble-ai/google-ads-mcp-server |
 | generate_keyword_ideas (KeywordPlanIdeaService) | `gomarble-ai/google-ads-mcp-server` | MIT | https://github.com/gomarble-ai/google-ads-mcp-server |
 | format_value proto serialization | `cohnen/mcp-google-ads` | MIT | https://github.com/cohnen/mcp-google-ads |
