@@ -16,6 +16,7 @@
 - Enum values come back as names when you sign in with OAuth or an access token.
 
 ### Changed
+- The example agent (`scripts/cli.py`) and `scripts/validate.py` use Claude Sonnet 5.5 and Haiku 5.5.
 - Version goes from 0.2.0 to 1.0.1 because PyPI already has 1.0.0.
 - Needs `google-ads` 30 or later.
 - Added tests that check every report query and every write request against the API definitions, without an account.

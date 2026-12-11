@@ -7,7 +7,7 @@ Useful for Claude Code workflows, automation, and testing.
 Usage:
     python scripts/cli.py
     python scripts/cli.py --single "Show me campaign performance for account 1234567890"
-    python scripts/cli.py --model claude-sonnet-4-6
+    python scripts/cli.py --model claude-sonnet-5-5
     python scripts/cli.py --verbose
 
 Source: google-ads-api-agent/scripts/cli.py (adapted for MCP tool layer)
@@ -194,8 +194,8 @@ def _build_tool_schemas() -> list[dict]:
 class GoogleAdsAgent:
     """Standalone agentic loop using the Anthropic API + ads_mcp tools."""
 
-    DEFAULT_MODEL = "claude-sonnet-4-6"
-    MAX_TOKENS = 8192
+    DEFAULT_MODEL = "claude-sonnet-5-5"
+    MAX_TOKENS = 16000
     MAX_ROUNDS = 25
 
     def __init__(self, api_key: str = None, model: str = None):
@@ -255,7 +255,7 @@ class GoogleAdsAgent:
 
 def main():
     parser = argparse.ArgumentParser(description="Google Ads MCP — Agent CLI")
-    parser.add_argument("--model", default=None, help="Claude model (default: claude-sonnet-4-6)")
+    parser.add_argument("--model", default=None, help="Claude model (default: claude-sonnet-5-5)")
     parser.add_argument("--single", default=None, help="Single message (non-interactive mode)")
     parser.add_argument("--verbose", "-v", action="store_true", help="Debug logging")
     args = parser.parse_args()

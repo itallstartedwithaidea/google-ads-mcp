@@ -41,7 +41,7 @@ python -m ads_mcp.server --http
 # Run standalone agent (CLI)
 python scripts/cli.py
 python scripts/cli.py --single "Show me campaign performance for account 1234567890"
-python scripts/cli.py --model claude-sonnet-4-6
+python scripts/cli.py --model claude-sonnet-5-5
 
 # Validate deployment
 python scripts/validate.py

@@ -200,11 +200,12 @@ def main():
 
             c = anth.Anthropic()
             resp = c.messages.create(
-                model="claude-haiku-4-5-20251001",
-                max_tokens=20,
+                model="claude-haiku-5-5",
+                max_tokens=1000,
                 messages=[{"role": "user", "content": "Say 'OK'"}],
             )
-            results.append(ok("Anthropic API", f"Response: {resp.content[0].text.strip()}"))
+            text = "".join(b.text for b in resp.content if b.type == "text").strip()
+            results.append(ok("Anthropic API", f"Response: {text}"))
         except Exception as exc:
             results.append(fail("Anthropic API", str(exc)))
     else:

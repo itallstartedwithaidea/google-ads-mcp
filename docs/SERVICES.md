@@ -15,7 +15,7 @@ official, Google-maintained Python SDK for the Google Ads API.
 | **API Reference** | https://developers.google.com/google-ads/api/reference/rpc/v23/overview |
 
 This package does **not** copy or embed any Google source code. It uses the published
-`google-ads` pip package as a dependency (`google-ads>=28.1.0`), which wraps the v23 API.
+`google-ads` pip package as a dependency (`google-ads>=30.0.0`), which uses the newest API version the installed package supports.
 All tool implementations are original MCP wrappers written by It All Started With AI Idea.
 
 ---
