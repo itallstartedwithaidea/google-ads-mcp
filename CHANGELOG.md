@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 - 2026-12-10
+## 1.0.1 - 2026-12-10
 
 ### Fixed
 - `get_keyword_performance` asks for quality score where the API keeps it (#3).
@@ -16,5 +16,6 @@
 - Enum values come back as names when you sign in with OAuth or an access token.
 
 ### Changed
+- Version goes from 0.2.0 to 1.0.1 because PyPI already has 1.0.0.
 - Needs `google-ads` 30 or later.
 - Added tests that check every report query and every write request against the API definitions, without an account.

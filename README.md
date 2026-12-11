@@ -10,14 +10,14 @@ Built by [googleadsagent.ai](https://googleadsagent.ai) · MIT License
 ## Install
 
 ```bash
-# From PyPI (once published)
-pip install googleadsagent-mcp
-
-# From GitHub right now
+# From GitHub (current version)
 pip install git+https://github.com/itallstartedwithaidea/google-ads-mcp.git
 
 # With uv
-uv add googleadsagent-mcp
+uv add git+https://github.com/itallstartedwithaidea/google-ads-mcp.git
+
+# From PyPI (1.0.0 for now, without the fixes in CHANGELOG.md under 1.0.1)
+pip install googleadsagent-mcp
 
 # From source
 git clone https://github.com/itallstartedwithaidea/google-ads-mcp.git && cd google-ads-mcp && pip install -e .

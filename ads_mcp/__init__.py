@@ -26,7 +26,7 @@ Google Ads Python client: Copyright 2023 Google LLC (Apache 2.0)
   https://github.com/googleads/google-ads-python
 """
 
-__version__ = "0.2.1"
+__version__ = "1.0.1"
 __author__ = "It All Started With AI Idea"
 __license__ = "MIT"
 
