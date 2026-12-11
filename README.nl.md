@@ -108,7 +108,7 @@ Voor de volledige Gemini CLI-configuratie met Google Ads slash-commando's en age
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent).
 
 **Externe optie** — als je de
-[buddy-agent](https://github.com/itallstartedwithaidea/googleadsagent-site/tree/main/workers/buddy-agent)
+[buddy-agent](https://googleadsagent.ai)
 op Cloudflare Workers deployt, kun je lokale inloggegevens volledig overslaan en verbinden via SSE:
 
 ```json
@@ -135,7 +135,7 @@ server = MCPServerStdio(
     env={
         "GOOGLE_ADS_CREDENTIALS": os.environ["GOOGLE_ADS_CREDENTIALS"],
         "GOOGLE_ADS_LOGIN_CUSTOMER_ID": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", ""),
-    }
+    },
 )
 # All 29 Google Ads tools automatically available
 ```
@@ -203,7 +203,7 @@ Google Ads API v23 heeft meer dan 70 services. Huidige status:
 > **googleads/google-ads-mcp** — https://github.com/googleads/google-ads-mcp  
 > Patronen: MCP-singleton, `search_stream` + `field_mask.paths`
 
-> **google-marketing-solutions/google_ads_mcp** — https://github.com/google-marketing-solutions/google_ads_mcp  
+> **google-marketing-solutions/google_ads_mcp** (no longer public)  
 > Patronen: documentatie-MCP-tools, externe OAuth, `omit_unselected_resource_names`
 
 ### Community (MIT)

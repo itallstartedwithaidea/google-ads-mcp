@@ -22,7 +22,7 @@ from google.ads.googleads.errors import GoogleAdsException
 
 from ads_mcp.auth import get_ads_client, normalize_customer_id
 from ads_mcp.coordinator import mcp
-from ads_mcp.utils import format_row, micros_to_currency
+from ads_mcp.utils import client_for, date_range, format_row, micros_to_currency
 
 logger = logging.getLogger(__name__)
 
@@ -55,9 +55,7 @@ def _run_search(
     Field names are driven by field_mask.paths so callers never need to
     know the proto structure in advance.
     """
-    client = get_ads_client()
-    if login_customer_id:
-        client.login_customer_id = login_customer_id
+    client = client_for(login_customer_id)
 
     ga_service = client.get_service("GoogleAdsService")
     try:
@@ -101,8 +99,9 @@ def list_accounts() -> dict[str, Any]:
     List all accessible Google Ads accounts including MCC sub-accounts.
 
     Returns a structured dict with account metadata (id, name, is_manager,
-    level, parent_id). For manager (MCC) accounts, sub-accounts are fetched
-    and included up to two levels deep.
+    level, parent_id, status). An account that cannot be read (cancelled, suspended
+    or not yet enabled) is listed with an "error" field. For manager (MCC)
+    accounts, sub-accounts are fetched and included up to two levels deep.
 
     Source: gomarble-ai/google-ads-mcp-server (server.py) — MCC traversal
     logic; combined with repo2 CustomerService pattern for cleaner API calls.
@@ -116,9 +115,21 @@ def list_accounts() -> dict[str, Any]:
 
     def _account_meta(cid: str, level: int = 0, parent_id: str | None = None) -> dict:
         query = (
-            "SELECT customer.id, customer.descriptive_name, customer.manager FROM customer LIMIT 1"
+            "SELECT customer.id, customer.descriptive_name, customer.manager, customer.status "
+            "FROM customer LIMIT 1"
         )
-        rows = _run_search(cid, query)
+        try:
+            rows = _run_search(cid, query)
+        except ToolError as exc:
+            # Cancelled, suspended or not yet enabled: list it, don't fail.
+            return {
+                "id": cid,
+                "name": f"Account {cid}",
+                "is_manager": False,
+                "level": level,
+                "parent_id": parent_id,
+                "error": str(exc),
+            }
         if not rows:
             return {
                 "id": cid,
@@ -132,19 +143,20 @@ def list_accounts() -> dict[str, Any]:
             "id": normalize_customer_id(str(r.get("customer.id", cid))),
             "name": r.get("customer.descriptive_name", f"Account {cid}"),
             "is_manager": bool(r.get("customer.manager", False)),
+            "status": r.get("customer.status"),
             "level": level,
             "parent_id": parent_id,
         }
 
-    def _sub_accounts(manager_id: str, level: int) -> list[dict]:
+    def _sub_accounts(manager_id: str, level: int, login_id: str) -> list[dict]:
         query = (
             "SELECT customer_client.id, customer_client.descriptive_name, "
-            "customer_client.level, customer_client.manager "
-            "FROM customer_client WHERE customer_client.level > 0"
+            "customer_client.level, customer_client.manager, customer_client.status "
+            "FROM customer_client WHERE customer_client.level = 1"
         )
         try:
-            rows = _run_search(manager_id, query)
-        except Exception:
+            rows = _run_search(manager_id, query, login_id)
+        except ToolError:
             return []
         subs = []
         for r in rows:
@@ -154,6 +166,7 @@ def list_accounts() -> dict[str, Any]:
                     "id": cid,
                     "name": r.get("customer_client.descriptive_name", f"Account {cid}"),
                     "is_manager": bool(r.get("customer_client.manager", False)),
+                    "status": r.get("customer_client.status"),
                     "level": level,
                     "parent_id": manager_id,
                 }
@@ -169,12 +182,12 @@ def list_accounts() -> dict[str, Any]:
         seen.add(fid)
 
         if meta["is_manager"]:
-            for sub in _sub_accounts(fid, level=1):
+            for sub in _sub_accounts(fid, level=1, login_id=fid):
                 if sub["id"] not in seen:
                     accounts.append(sub)
                     seen.add(sub["id"])
                     if sub["is_manager"]:
-                        for nested in _sub_accounts(sub["id"], level=2):
+                        for nested in _sub_accounts(sub["id"], level=2, login_id=fid):
                             if nested["id"] not in seen:
                                 accounts.append(nested)
                                 seen.add(nested["id"])
@@ -219,7 +232,7 @@ def execute_gaql(
     campaign_budget, asset, customer, customer_client, change_event
 
     Date range literals: LAST_7_DAYS, LAST_14_DAYS, LAST_30_DAYS,
-    LAST_90_DAYS, THIS_MONTH, LAST_MONTH, or BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'
+    THIS_MONTH, LAST_MONTH, or BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'
 
     Cost fields are in micros (1,000,000 micros = 1 currency unit).
     Always include campaign.id when querying ad_group or keyword_view resources.
@@ -244,7 +257,7 @@ def get_campaign_performance(
 
     Args:
         customer_id: Google Ads account ID (digits only).
-        days: Look-back window — 7, 14, 30, or 90. Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         login_customer_id: Optional MCC ID.
 
     Returns cost in both micros and currency units for convenience.
@@ -253,8 +266,7 @@ def get_campaign_performance(
     Source: cohnen/mcp-google-ads (get_campaign_performance) — the named
     convenience tool pattern; metric set expanded with conversions_value.
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     query = f"""
         SELECT
@@ -271,7 +283,7 @@ def get_campaign_performance(
             metrics.conversions_value,
             metrics.cost_per_conversion
         FROM campaign
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND campaign.status != 'REMOVED'
         ORDER BY metrics.cost_micros DESC
         LIMIT 100
@@ -285,7 +297,7 @@ def get_campaign_performance(
 
     return {
         "data": rows,
-        "date_range": date_range,
+        "date_range": f"{start} to {end}",
         "customer_id": normalize_customer_id(customer_id),
     }
 
@@ -302,7 +314,7 @@ def get_keyword_performance(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30, or 90). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         min_impressions: Filter out keywords below this impression threshold.
         login_customer_id: Optional MCC ID.
 
@@ -310,8 +322,7 @@ def get_keyword_performance(
     (ad_group_criterion.keyword.text vs the invalid keyword.text that repo1
     documents in its GAQL reference as a known error to avoid).
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     query = f"""
         SELECT
@@ -328,9 +339,9 @@ def get_keyword_performance(
             metrics.average_cpc,
             metrics.cost_micros,
             metrics.conversions,
-            metrics.quality_score
+            ad_group_criterion.quality_info.quality_score
         FROM keyword_view
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND metrics.impressions >= {min_impressions}
           AND ad_group_criterion.status != 'REMOVED'
         ORDER BY metrics.cost_micros DESC
@@ -341,7 +352,7 @@ def get_keyword_performance(
         cost_micros = r.get("metrics.cost_micros", 0) or 0
         r["metrics.cost"] = micros_to_currency(int(cost_micros))
 
-    return {"data": rows, "date_range": date_range}
+    return {"data": rows, "date_range": f"{start} to {end}"}
 
 
 @mcp.tool()
@@ -359,12 +370,11 @@ def get_search_terms(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30, or 90).
+        days: How many days to look back, ending yesterday.
         min_clicks: Minimum clicks threshold to reduce noise. Defaults to 1.
         login_customer_id: Optional MCC ID.
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     query = f"""
         SELECT
@@ -381,7 +391,7 @@ def get_search_terms(
             metrics.conversions,
             metrics.conversions_value
         FROM search_term_view
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND metrics.clicks >= {min_clicks}
         ORDER BY metrics.cost_micros DESC
         LIMIT 1000
@@ -391,7 +401,7 @@ def get_search_terms(
         cost_micros = r.get("metrics.cost_micros", 0) or 0
         r["metrics.cost"] = micros_to_currency(int(cost_micros))
 
-    return {"data": rows, "date_range": date_range}
+    return {"data": rows, "date_range": f"{start} to {end}"}
 
 
 @mcp.tool()
@@ -408,14 +418,13 @@ def get_ad_performance(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30, or 90). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         login_customer_id: Optional MCC ID.
 
     Source: cohnen/mcp-google-ads — get_ad_creatives and get_ad_performance
     combined into a single richer tool.
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     query = f"""
         SELECT
@@ -437,7 +446,7 @@ def get_ad_performance(
             metrics.conversions,
             metrics.conversions_value
         FROM ad_group_ad
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND ad_group_ad.status != 'REMOVED'
         ORDER BY metrics.impressions DESC
         LIMIT 200
@@ -447,7 +456,7 @@ def get_ad_performance(
         cost_micros = r.get("metrics.cost_micros", 0) or 0
         r["metrics.cost"] = micros_to_currency(int(cost_micros))
 
-    return {"data": rows, "date_range": date_range}
+    return {"data": rows, "date_range": f"{start} to {end}"}
 
 
 @mcp.tool()
@@ -520,9 +529,7 @@ def generate_keyword_ideas(
     if not keywords and not page_url:
         raise ToolError("At least one of 'keywords' or 'page_url' must be provided.")
 
-    client = get_ads_client()
-    if login_customer_id:
-        client.login_customer_id = login_customer_id
+    client = client_for(login_customer_id)
 
     kp_service = client.get_service("KeywordPlanIdeaService")
     request = client.get_type("GenerateKeywordIdeasRequest")

@@ -107,7 +107,7 @@ Claude Code автоматически обнаруживает `.mcp.json`. `CL
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent).
 
 **Удалённый вариант** — если вы развернули
-[buddy-agent](https://github.com/itallstartedwithaidea/googleadsagent-site/tree/main/workers/buddy-agent)
+[buddy-agent](https://googleadsagent.ai)
 на Cloudflare Workers, можно полностью обойтись без локальных учётных данных и подключиться через SSE:
 
 ```json
@@ -134,7 +134,7 @@ server = MCPServerStdio(
     env={
         "GOOGLE_ADS_CREDENTIALS": os.environ["GOOGLE_ADS_CREDENTIALS"],
         "GOOGLE_ADS_LOGIN_CUSTOMER_ID": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", ""),
-    }
+    },
 )
 # All 29 Google Ads tools automatically available
 ```
@@ -202,7 +202,7 @@ Google Ads API v23 включает более 70 сервисов. Текущи
 > **googleads/google-ads-mcp** — https://github.com/googleads/google-ads-mcp  
 > Паттерны: MCP-синглтон, `search_stream` + `field_mask.paths`
 
-> **google-marketing-solutions/google_ads_mcp** — https://github.com/google-marketing-solutions/google_ads_mcp  
+> **google-marketing-solutions/google_ads_mcp** (no longer public)  
 > Паттерны: MCP-инструменты документации, удалённый OAuth, `omit_unselected_resource_names`
 
 ### Сообщество (MIT)

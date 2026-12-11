@@ -78,8 +78,9 @@ to build output dicts — the API tells us what fields came back rather than us 
 ```python
 for batch in stream:
     for row in batch.results:
-        output.append({field: format_value(get_nested_attr(row, field))
-                        for field in batch.field_mask.paths})
+        output.append(
+            {field: format_value(get_nested_attr(row, field)) for field in batch.field_mask.paths}
+        )
 ```
 
 **Discarded from R1/R4:** Both use the non-streaming `/googleAds:search` REST endpoint

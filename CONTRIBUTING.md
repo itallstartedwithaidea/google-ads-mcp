@@ -30,11 +30,12 @@ from ads_mcp.coordinator import mcp
 from ads_mcp.auth import get_ads_client, normalize_customer_id
 from ads_mcp.utils import format_row, micros_to_currency
 
+
 @mcp.tool()
 def my_new_tool(customer_id: str, days: int = 30) -> dict:
     """
     One-sentence description shown to the LLM.
-    
+
     Args:
         customer_id: Google Ads account ID.
         days: Look-back window.

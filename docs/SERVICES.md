@@ -288,7 +288,7 @@ server = MCPServerStdio(
     env={
         "GOOGLE_ADS_CREDENTIALS": "/path/to/google-ads.yaml",
         "GOOGLE_ADS_LOGIN_CUSTOMER_ID": "123-456-7890",
-    }
+    },
 )
 
 # All 23+ tools automatically available

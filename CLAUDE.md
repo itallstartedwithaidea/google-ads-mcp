@@ -129,6 +129,7 @@ MCC accounts: also set `GOOGLE_ADS_LOGIN_CUSTOMER_ID=your_mcc_id`
 ```python
 from ads_mcp.coordinator import mcp
 
+
 @mcp.tool()
 def my_new_tool(customer_id: str) -> dict:
     """Tool description shown to the LLM."""

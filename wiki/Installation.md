@@ -78,7 +78,7 @@ server = MCPServerStdio(
     env={
         "GOOGLE_ADS_CREDENTIALS": os.environ["GOOGLE_ADS_CREDENTIALS"],
         "GOOGLE_ADS_LOGIN_CUSTOMER_ID": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", ""),
-    }
+    },
 )
 ```
 

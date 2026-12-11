@@ -12,10 +12,11 @@ Design synthesis:
                              access_token injection for OAuth provider flows
 
 This module unifies all four approaches into a single flexible auth layer that
-supports three credential strategies, in priority order:
+supports four credential strategies, in priority order:
   1. Injected access token (for remote OAuth provider flows — repo3 pattern)
   2. google-ads.yaml file (repo2 / repo3 pattern)
-  3. OAuth 2.0 client credentials with auto token persistence (repo1 / repo4 pattern)
+  3. Developer token, OAuth client and refresh token from the environment
+  4. OAuth 2.0 client credentials with auto token persistence (repo1 / repo4 pattern)
 """
 
 import json
@@ -36,7 +37,6 @@ logger = logging.getLogger(__name__)
 # ─── Constants ────────────────────────────────────────────────────────────────
 
 SCOPES = ["https://www.googleapis.com/auth/adwords"]
-GOOGLE_ADS_API_VERSION = "v19"
 
 # ─── Environment variable resolution ──────────────────────────────────────────
 
@@ -46,6 +46,10 @@ CREDENTIALS_YAML: str = os.environ.get(
     "GOOGLE_ADS_CREDENTIALS",
     str(Path.home() / "google-ads.yaml"),
 )
+# Direct OAuth values. All three, plus the developer token, must be set.
+ENV_CLIENT_ID: str = os.environ.get("GOOGLE_ADS_CLIENT_ID", "")
+ENV_CLIENT_SECRET: str = os.environ.get("GOOGLE_ADS_CLIENT_SECRET", "")
+ENV_REFRESH_TOKEN: str = os.environ.get("GOOGLE_ADS_REFRESH_TOKEN", "")
 OAUTH_CONFIG_PATH: str = os.environ.get("GOOGLE_ADS_OAUTH_CONFIG_PATH", "")
 
 # ─── Customer ID utilities ─────────────────────────────────────────────────────
@@ -91,9 +95,28 @@ def _client_from_yaml(access_token: str | None = None) -> GoogleAdsClient:
             credentials=creds,
             developer_token=ads_config.get("developer_token", DEVELOPER_TOKEN),
             login_customer_id=LOGIN_CUSTOMER_ID or ads_config.get("login_customer_id"),
+            use_proto_plus=True,
         )
 
     return GoogleAdsClient.load_from_storage(CREDENTIALS_YAML)
+
+
+def _has_env_credentials() -> bool:
+    return all((DEVELOPER_TOKEN, ENV_CLIENT_ID, ENV_CLIENT_SECRET, ENV_REFRESH_TOKEN))
+
+
+def _client_from_env() -> GoogleAdsClient:
+    """Build a GoogleAdsClient from GOOGLE_ADS_* environment variables."""
+    config = {
+        "developer_token": DEVELOPER_TOKEN,
+        "client_id": ENV_CLIENT_ID,
+        "client_secret": ENV_CLIENT_SECRET,
+        "refresh_token": ENV_REFRESH_TOKEN,
+        "use_proto_plus": True,
+    }
+    if LOGIN_CUSTOMER_ID:
+        config["login_customer_id"] = normalize_customer_id(LOGIN_CUSTOMER_ID)
+    return GoogleAdsClient.load_from_dict(config)
 
 
 def _client_from_oauth() -> GoogleAdsClient:
@@ -142,12 +165,8 @@ def _client_from_oauth() -> GoogleAdsClient:
             with open(OAUTH_CONFIG_PATH) as f:
                 client_config = json.load(f)
             flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
-            try:
-                creds = flow.run_local_server(port=0)
-                logger.info("OAuth complete via local server.")
-            except Exception:
-                creds = flow.run_console()
-                logger.info("OAuth complete via console.")
+            creds = flow.run_local_server(port=0)
+            logger.info("OAuth complete via local server.")
 
         # Persist refreshed / new token
         try:
@@ -160,6 +179,7 @@ def _client_from_oauth() -> GoogleAdsClient:
         credentials=creds,
         developer_token=DEVELOPER_TOKEN,
         login_customer_id=LOGIN_CUSTOMER_ID or None,
+        use_proto_plus=True,
     )
 
 
@@ -175,7 +195,8 @@ def get_ads_client(access_token: str | None = None) -> GoogleAdsClient:
     Priority:
       1. Injected access_token (remote OAuth provider)
       2. google-ads.yaml  (standard YAML-based credentials)
-      3. GOOGLE_ADS_OAUTH_CONFIG_PATH  (desktop OAuth flow)
+      3. GOOGLE_ADS_DEVELOPER_TOKEN, _CLIENT_ID, _CLIENT_SECRET and _REFRESH_TOKEN
+      4. GOOGLE_ADS_OAUTH_CONFIG_PATH  (desktop OAuth flow)
 
     The client is cached after first construction (unless an access_token is
     provided, which bypasses the cache to ensure freshness).
@@ -190,12 +211,16 @@ def get_ads_client(access_token: str | None = None) -> GoogleAdsClient:
 
     if os.path.isfile(CREDENTIALS_YAML):
         _cached_client = _client_from_yaml()
+    elif _has_env_credentials():
+        _cached_client = _client_from_env()
     elif OAUTH_CONFIG_PATH:
         _cached_client = _client_from_oauth()
     else:
         raise OSError(
             "No credentials found. Provide one of:\n"
             "  • GOOGLE_ADS_CREDENTIALS pointing to a google-ads.yaml\n"
+            "  • GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CLIENT_ID,"
+            " GOOGLE_ADS_CLIENT_SECRET and GOOGLE_ADS_REFRESH_TOKEN\n"
             "  • GOOGLE_ADS_OAUTH_CONFIG_PATH pointing to an OAuth client JSON"
         )
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "googleadsagent-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Google Ads MCP Server — googleadsagent.ai"
 readme = "README.md"
 license = { text = "MIT" }
@@ -13,7 +13,7 @@ authors = [{name = "It All Started With AI Idea", email = "john@itallstartedwith
 keywords = ["google-ads", "mcp", "ai", "claude", "ppc", "advertising"]
 dependencies = [
     "fastmcp>=2.0.0",
-    "google-ads>=28.1.0",
+    "google-ads>=30.0.0",
     "google-auth>=2.25.2",
     "google-auth-oauthlib>=1.1.0",
     "python-dotenv>=1.0.0",

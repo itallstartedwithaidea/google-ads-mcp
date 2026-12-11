@@ -15,13 +15,14 @@ Sources:
 """
 
 import logging
+from datetime import date, timedelta
 from typing import Any
 
 from fastmcp.exceptions import ToolError
 
-from ads_mcp.auth import get_ads_client, normalize_customer_id
+from ads_mcp.auth import normalize_customer_id
 from ads_mcp.coordinator import mcp
-from ads_mcp.utils import format_row, micros_to_currency
+from ads_mcp.utils import client_for, date_range, format_row, micros_to_currency
 
 logger = logging.getLogger(__name__)
 
@@ -36,9 +37,7 @@ def _search(
 ) -> list[dict[str, Any]]:
     from google.ads.googleads.errors import GoogleAdsException
 
-    client = get_ads_client()
-    if login_customer_id:
-        client.login_customer_id = login_customer_id
+    client = client_for(login_customer_id)
 
     ga_service = client.get_service("GoogleAdsService")
     try:
@@ -74,7 +73,7 @@ def get_auction_insights(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         campaign_id: Optional — filter to a single campaign.
         login_customer_id: Optional MCC ID.
 
@@ -85,12 +84,14 @@ def get_auction_insights(
         top_of_page_rate   — % of impressions at top of page
         outranking_share   — % of auctions you outranked them OR they didn't show
 
+    Google only returns these fields to developer tokens it has approved for
+    Auction Insights. Other tokens get an access error.
+
     Source: google-ads-api-agent/actions/sub-agents/reporting/05_auction_insights_reporter.py
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
-    where = f"segments.date DURING {date_range}"
+    where = f"segments.date BETWEEN '{start}' AND '{end}'"
     if campaign_id:
         where += f" AND campaign.id = {campaign_id}"
 
@@ -98,16 +99,15 @@ def get_auction_insights(
         SELECT
             campaign.id,
             campaign.name,
-            auction_insight.domain,
-            auction_insight.is_you,
-            auction_insight.search_impression_share,
-            auction_insight.search_overlap_rate,
-            auction_insight.search_position_above_rate,
-            auction_insight.search_top_impression_share,
-            auction_insight.search_outranking_share
-        FROM auction_insight
+            segments.auction_insight_domain,
+            metrics.auction_insight_search_impression_share,
+            metrics.auction_insight_search_overlap_rate,
+            metrics.auction_insight_search_position_above_rate,
+            metrics.auction_insight_search_top_impression_percentage,
+            metrics.auction_insight_search_absolute_top_impression_percentage,
+            metrics.auction_insight_search_outranking_share
+        FROM campaign
         WHERE {where}
-        ORDER BY auction_insight.search_impression_share DESC
         LIMIT 500
     """
 
@@ -116,11 +116,12 @@ def get_auction_insights(
     # Format as percentages — raw values are 0.0–1.0 fractions
     for r in rows:
         for pct_field in [
-            "auction_insight.search_impression_share",
-            "auction_insight.search_overlap_rate",
-            "auction_insight.search_position_above_rate",
-            "auction_insight.search_top_impression_share",
-            "auction_insight.search_outranking_share",
+            "metrics.auction_insight_search_impression_share",
+            "metrics.auction_insight_search_overlap_rate",
+            "metrics.auction_insight_search_position_above_rate",
+            "metrics.auction_insight_search_top_impression_percentage",
+            "metrics.auction_insight_search_absolute_top_impression_percentage",
+            "metrics.auction_insight_search_outranking_share",
         ]:
             raw = r.get(pct_field)
             if raw is not None:
@@ -131,11 +132,11 @@ def get_auction_insights(
 
     return {
         "data": rows,
-        "date_range": date_range,
+        "date_range": f"{start} to {end}",
         "customer_id": normalize_customer_id(customer_id),
         "note": (
-            "impression_share_pct fields are percentage (0–100)."
-            " is_you=true rows are your own account."
+            "Fields ending in _pct are percentages (0–100)."
+            " segments.auction_insight_domain is the competitor's domain."
         ),
     }
 
@@ -158,7 +159,7 @@ def get_change_history(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30). Defaults to 7. Max 90.
+        days: How many days to look back, 1 to 30, including today. Defaults to 7.
         resource_type: Optional filter — 'CAMPAIGN', 'AD_GROUP', 'AD', 'AD_GROUP_CRITERION',
                        'CAMPAIGN_CRITERION', 'CAMPAIGN_BUDGET', 'BIDDING_STRATEGY'
         limit: Max rows. API hard limit is 10,000.
@@ -166,11 +167,16 @@ def get_change_history(
 
     Source: google-ads-api-agent/actions/sub-agents/reporting/06_change_history_auditor.py
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS"}
-    date_range = valid.get(days, "LAST_7_DAYS")
+    if not 1 <= days <= 30:
+        raise ToolError("Google keeps 30 days of change history. Use days from 1 to 30.")
+    start = (date.today() - timedelta(days=days - 1)).isoformat()
+    end = date.today().isoformat()
     limit = min(limit, 10000)  # API hard cap
 
-    where = f"segments.date DURING {date_range}"
+    where = (
+        f"change_event.change_date_time >= '{start} 00:00:00'"
+        f" AND change_event.change_date_time <= '{end} 23:59:59'"
+    )
     if resource_type:
         where += f" AND change_event.change_resource_type = '{resource_type}'"
 
@@ -193,7 +199,7 @@ def get_change_history(
     rows = _search(customer_id, query, login_customer_id)
     return {
         "data": rows,
-        "date_range": date_range,
+        "date_range": f"{start} to {end}",
         "count": len(rows),
         "note": (
             "user_email is empty for API/script changes."
@@ -219,13 +225,12 @@ def get_device_performance(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30, 90). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         login_customer_id: Optional MCC ID.
 
     Source: google-ads-api-agent/actions/main-agent/23_device_performance_manager.py
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     query = f"""
         SELECT
@@ -242,7 +247,7 @@ def get_device_performance(
             metrics.conversions_value,
             metrics.cost_per_conversion
         FROM campaign
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND campaign.status != 'REMOVED'
           AND metrics.impressions > 0
         ORDER BY metrics.cost_micros DESC
@@ -254,7 +259,7 @@ def get_device_performance(
         cost_micros = r.get("metrics.cost_micros", 0) or 0
         r["metrics.cost"] = micros_to_currency(int(cost_micros))
 
-    return {"data": rows, "date_range": date_range}
+    return {"data": rows, "date_range": f"{start} to {end}"}
 
 
 # ─── Geographic Performance ───────────────────────────────────────────────────
@@ -272,7 +277,7 @@ def get_geo_performance(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30, 90). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         geo_level: 'country', 'region', or 'city'. Defaults to 'country'.
         login_customer_id: Optional MCC ID.
 
@@ -281,8 +286,7 @@ def get_geo_performance(
 
     Source: google-ads-api-agent/actions/main-agent/22_geo_location_manager.py
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     level_map = {
         "country": "geographic_view.country_criterion_id",
@@ -304,7 +308,7 @@ def get_geo_performance(
             metrics.conversions,
             metrics.conversions_value
         FROM geographic_view
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND metrics.impressions > 0
         ORDER BY metrics.cost_micros DESC
         LIMIT 1000
@@ -317,7 +321,7 @@ def get_geo_performance(
 
     return {
         "data": rows,
-        "date_range": date_range,
+        "date_range": f"{start} to {end}",
         "note": (
             "country_criterion_id maps to geo target constants."
             " Use execute_gaql on geo_target_constant to resolve names."
@@ -357,12 +361,7 @@ def get_recommendations(
         SELECT
             recommendation.resource_name,
             recommendation.type,
-            recommendation.impact.base_metrics.impressions,
-            recommendation.impact.base_metrics.clicks,
-            recommendation.impact.base_metrics.cost_micros,
-            recommendation.impact.potential_metrics.impressions,
-            recommendation.impact.potential_metrics.clicks,
-            recommendation.impact.potential_metrics.cost_micros,
+            recommendation.impact,
             campaign.id,
             campaign.name
         FROM recommendation
@@ -395,15 +394,14 @@ def get_pmax_performance(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30, 90). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         login_customer_id: Optional MCC ID.
 
     Returns both campaign-level aggregates and per-asset-group breakdowns.
 
     Source: google-ads-api-agent/actions/sub-agents/reporting/07_pmax_enhanced_reporting.py
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS", 90: "LAST_90_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     # Campaign-level PMax metrics
     campaign_query = f"""
@@ -419,7 +417,7 @@ def get_pmax_performance(
             metrics.conversions_value,
             metrics.ctr
         FROM campaign
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND campaign.advertising_channel_type = 'PERFORMANCE_MAX'
           AND campaign.status != 'REMOVED'
         ORDER BY metrics.cost_micros DESC
@@ -440,7 +438,7 @@ def get_pmax_performance(
             metrics.conversions,
             metrics.conversions_value
         FROM asset_group
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND campaign.advertising_channel_type = 'PERFORMANCE_MAX'
           AND asset_group.status != 'REMOVED'
         ORDER BY metrics.cost_micros DESC
@@ -460,7 +458,7 @@ def get_pmax_performance(
     return {
         "campaigns": campaign_rows,
         "asset_groups": asset_rows,
-        "date_range": date_range,
+        "date_range": f"{start} to {end}",
     }
 
 
@@ -481,11 +479,10 @@ def get_impression_share(
 
     Args:
         customer_id: Google Ads account ID.
-        days: Look-back window (7, 14, 30). Defaults to 30.
+        days: How many days to look back, ending yesterday. Defaults to 30.
         login_customer_id: Optional MCC ID.
     """
-    valid = {7: "LAST_7_DAYS", 14: "LAST_14_DAYS", 30: "LAST_30_DAYS"}
-    date_range = valid.get(days, "LAST_30_DAYS")
+    start, end = date_range(days)
 
     query = f"""
         SELECT
@@ -502,7 +499,7 @@ def get_impression_share(
             metrics.clicks,
             metrics.conversions
         FROM campaign
-        WHERE segments.date DURING {date_range}
+        WHERE segments.date BETWEEN '{start}' AND '{end}'
           AND campaign.advertising_channel_type = 'SEARCH'
           AND campaign.status = 'ENABLED'
           AND metrics.impressions > 0
@@ -517,7 +514,7 @@ def get_impression_share(
 
     return {
         "data": rows,
-        "date_range": date_range,
+        "date_range": f"{start} to {end}",
         "note": (
             "search_rank_lost_impression_share = lost to ad rank (quality/bid)."
             " search_budget_lost_impression_share = lost to budget."

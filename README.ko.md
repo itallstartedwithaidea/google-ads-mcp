@@ -107,7 +107,7 @@ Google Ads 슬래시 명령어와 에이전트 스킬을 포함한 전체 Gemini
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent)를 참조하세요.
 
 **원격 옵션** — Cloudflare Workers에
-[buddy-agent](https://github.com/itallstartedwithaidea/googleadsagent-site/tree/main/workers/buddy-agent)를
+[buddy-agent](https://googleadsagent.ai)를
 배포하면 로컬 자격 증명 없이 SSE로 직접 연결할 수 있습니다:
 
 ```json
@@ -134,7 +134,7 @@ server = MCPServerStdio(
     env={
         "GOOGLE_ADS_CREDENTIALS": os.environ["GOOGLE_ADS_CREDENTIALS"],
         "GOOGLE_ADS_LOGIN_CUSTOMER_ID": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", ""),
-    }
+    },
 )
 # All 29 Google Ads tools automatically available
 ```
@@ -202,7 +202,7 @@ Google Ads API v23에는 70개 이상의 서비스가 있습니다. 현재 상�
 > **googleads/google-ads-mcp** — https://github.com/googleads/google-ads-mcp  
 > 패턴: MCP 싱글톤, `search_stream` + `field_mask.paths`
 
-> **google-marketing-solutions/google_ads_mcp** — https://github.com/google-marketing-solutions/google_ads_mcp  
+> **google-marketing-solutions/google_ads_mcp** (no longer public)  
 > 패턴: 문서 제공 MCP 도구, 원격 OAuth, `omit_unselected_resource_names`
 
 ### 커뮤니티 (MIT)

@@ -19,12 +19,14 @@ Sources:
 """
 
 import logging
+from datetime import date
 from typing import Any
 
 from fastmcp.exceptions import ToolError
 
-from ads_mcp.auth import get_ads_client, normalize_customer_id
+from ads_mcp.auth import normalize_customer_id
 from ads_mcp.coordinator import mcp
+from ads_mcp.utils import client_for
 
 logger = logging.getLogger(__name__)
 
@@ -36,10 +38,7 @@ MICROS = 1_000_000
 
 def _client(login_customer_id: str | None = None):
     """Get an authenticated GoogleAdsClient."""
-    c = get_ads_client()
-    if login_customer_id:
-        c.login_customer_id = normalize_customer_id(login_customer_id)
-    return c
+    return client_for(login_customer_id)
 
 
 def _dry_run_response(action: str, preview: dict) -> dict:
@@ -557,6 +556,7 @@ def create_campaign(
     start_date: str | None = None,
     end_date: str | None = None,
     status: str = "PAUSED",
+    contains_eu_political_advertising: bool = False,
     confirm: bool = False,
     login_customer_id: str | None = None,
 ) -> dict[str, Any]:
@@ -580,6 +580,7 @@ def create_campaign(
         start_date: YYYY-MM-DD. Defaults to today.
         end_date: YYYY-MM-DD. Optional.
         status: 'PAUSED' (default) or 'ENABLED'. Always confirm before ENABLED.
+        contains_eu_political_advertising: True if the campaign has EU political ads.
         confirm: Set True to execute. Default False (dry run).
         login_customer_id: Optional MCC ID.
 
@@ -595,6 +596,19 @@ def create_campaign(
     if status not in ("PAUSED", "ENABLED"):
         status = "PAUSED"
 
+    # Check everything before the budget is created, so a bad value can't leave
+    # an unused budget behind.
+    if bidding_strategy.upper() == "TARGET_CPA" and not target_cpa:
+        raise ToolError("target_cpa is required for TARGET_CPA bidding")
+    if bidding_strategy.upper() == "TARGET_ROAS" and not target_roas:
+        raise ToolError("target_roas is required for TARGET_ROAS bidding")
+    for label, value in (("start_date", start_date), ("end_date", end_date)):
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError as exc:
+                raise ToolError(f"{label} must be YYYY-MM-DD") from exc
+
     preview = {
         "customer_id": normalize_customer_id(customer_id),
         "name": name,
@@ -607,6 +621,7 @@ def create_campaign(
         "start_date": start_date,
         "end_date": end_date,
         "initial_status": status,
+        "contains_eu_political_advertising": contains_eu_political_advertising,
         "warning": (
             "Campaign will be PAUSED after creation. Enable manually when ready."
             if status == "PAUSED"
@@ -626,6 +641,7 @@ def create_campaign(
     b.name = f"{name} Budget"
     b.amount_micros = int(daily_budget_dollars * MICROS)
     b.delivery_method = client.enums.BudgetDeliveryMethodEnum.STANDARD
+    b.explicitly_shared = False
 
     try:
         budget_result = client.get_service("CampaignBudgetService").mutate_campaign_budgets(
@@ -649,6 +665,17 @@ def create_campaign(
     }
     c.advertising_channel_type = channel_map[campaign_type]
 
+    # Google rejects new campaigns that leave this unanswered.
+    eu = client.enums.EuPoliticalAdvertisingStatusEnum
+    c.contains_eu_political_advertising = (
+        eu.CONTAINS_EU_POLITICAL_ADVERTISING
+        if contains_eu_political_advertising
+        else eu.DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING
+    )
+    if campaign_type == "PERFORMANCE_MAX":
+        # With brand guidelines on, a logo and business name are needed up front.
+        c.brand_guidelines_enabled = False
+
     # Bidding strategy
     bs = bidding_strategy.upper()
     if bs == "MAXIMIZE_CONVERSIONS":
@@ -662,11 +689,11 @@ def create_campaign(
             raise ToolError("target_roas is required for TARGET_ROAS bidding")
         c.target_roas.target_roas = target_roas
     elif bs == "MAXIMIZE_CLICKS":
-        c.maximize_clicks.cpc_bid_ceiling_micros = 0
+        c.target_spend.cpc_bid_ceiling_micros = 0
     elif bs == "MAXIMIZE_CONVERSION_VALUE":
         c.maximize_conversion_value.target_roas = target_roas or 0
     elif bs == "MANUAL_CPC":
-        c.manual_cpc.enhanced_cpc_enabled = True
+        c.manual_cpc.enhanced_cpc_enabled = False
     else:
         c.maximize_conversions.target_cpa_micros = 0
 
@@ -678,9 +705,9 @@ def create_campaign(
         c.network_settings.target_content_network = True
 
     if start_date:
-        c.start_date = start_date.replace("-", "")
+        c.start_date_time = f"{start_date} 00:00:00"
     if end_date:
-        c.end_date = end_date.replace("-", "")
+        c.end_date_time = f"{end_date} 23:59:59"
 
     try:
         result = client.get_service("CampaignService").mutate_campaigns(
@@ -895,31 +922,33 @@ def switch_bidding_strategy(
 
     if new_strategy == "MAXIMIZE_CONVERSIONS":
         c.maximize_conversions.target_cpa_micros = int(target_cpa * MICROS) if target_cpa else 0
-        field_masks.append("maximize_conversions")
+        field_masks.append("maximize_conversions.target_cpa_micros")
     elif new_strategy == "TARGET_CPA":
         if not target_cpa:
             raise ToolError("target_cpa is required for TARGET_CPA")
         c.target_cpa.target_cpa_micros = int(target_cpa * MICROS)
         if max_cpc_limit:
             c.target_cpa.cpc_bid_ceiling_micros = int(max_cpc_limit * MICROS)
-        field_masks.append("target_cpa")
+            field_masks.append("target_cpa.cpc_bid_ceiling_micros")
+        field_masks.append("target_cpa.target_cpa_micros")
     elif new_strategy == "MAXIMIZE_CONVERSION_VALUE":
         c.maximize_conversion_value.target_roas = target_roas or 0
-        field_masks.append("maximize_conversion_value")
+        field_masks.append("maximize_conversion_value.target_roas")
     elif new_strategy == "TARGET_ROAS":
         if not target_roas:
             raise ToolError("target_roas is required for TARGET_ROAS")
         c.target_roas.target_roas = target_roas
         if max_cpc_limit:
             c.target_roas.cpc_bid_ceiling_micros = int(max_cpc_limit * MICROS)
-        field_masks.append("target_roas")
+            field_masks.append("target_roas.cpc_bid_ceiling_micros")
+        field_masks.append("target_roas.target_roas")
     elif new_strategy == "MAXIMIZE_CLICKS":
         ceiling = int(max_cpc_limit * MICROS) if max_cpc_limit else 0
-        c.maximize_clicks.cpc_bid_ceiling_micros = ceiling
-        field_masks.append("maximize_clicks")
+        c.target_spend.cpc_bid_ceiling_micros = ceiling
+        field_masks.append("target_spend.cpc_bid_ceiling_micros")
     elif new_strategy == "MANUAL_CPC":
-        c.manual_cpc.enhanced_cpc_enabled = True
-        field_masks.append("manual_cpc")
+        c.manual_cpc.enhanced_cpc_enabled = False
+        field_masks.append("manual_cpc.enhanced_cpc_enabled")
 
     op.update_mask.paths.extend(field_masks)
 

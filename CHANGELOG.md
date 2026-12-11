@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.2.1 - 2026-12-10
+
+### Fixed
+- `get_keyword_performance` asks for quality score where the API keeps it (#3).
+- `get_recommendations` reads the impact field in its current form (#3).
+- `list_accounts` lists closed, suspended and not-yet-enabled accounts with an `error` note and carries on (#3).
+- `get_auction_insights` queried a table that does not exist. It now uses the campaign auction insights fields. Google only returns them to developer tokens it has approved for this.
+- 90-day reports failed because Google has no `LAST_90_DAYS` range. Every report now uses dates and accepts any number of days.
+- `get_change_history` filters on the change date, which is the only date that table supports.
+- `create_campaign` works with the current API: start and end dates, Maximize Clicks, and the EU political ads answer Google now requires. It checks your inputs before it creates the budget.
+- `switch_bidding_strategy` works for Maximize Clicks and names the exact fields it changes.
+- Setting `login_customer_id` on one call no longer changes the manager account for later calls.
+- Credentials in `GOOGLE_ADS_*` environment variables work. They were documented but never read.
+- Enum values come back as names when you sign in with OAuth or an access token.
+
+### Changed
+- Needs `google-ads` 30 or later.
+- Added tests that check every report query and every write request against the API definitions, without an account.

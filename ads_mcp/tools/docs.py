@@ -23,7 +23,8 @@ FROM resource_type
 ```
 
 ## Date Literals
-- `LAST_7_DAYS`, `LAST_14_DAYS`, `LAST_30_DAYS`, `LAST_90_DAYS`
+- `LAST_7_DAYS`, `LAST_14_DAYS`, `LAST_30_DAYS`
+- There is no `LAST_90_DAYS`. Use `BETWEEN` with dates for longer ranges
 - `THIS_MONTH`, `LAST_MONTH`, `THIS_YEAR`
 - `BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'`
 
@@ -111,7 +112,7 @@ cost_usd = cost_micros / 1_000_000
 https://developers.google.com/google-ads/api/docs/query/grammar
 
 ## All Fields Reference
-https://developers.google.com/google-ads/api/fields/v19/overview
+https://developers.google.com/google-ads/api/fields/latest/overview
 """
 
 

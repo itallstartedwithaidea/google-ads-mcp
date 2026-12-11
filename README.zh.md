@@ -107,7 +107,7 @@ Claude Code 会自动发现 `.mcp.json`。`CLAUDE.md` 是专门为 Claude Code �
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent)。
 
 **远程选项** — 如果您在 Cloudflare Workers 上部署了
-[buddy-agent](https://github.com/itallstartedwithaidea/googleadsagent-site/tree/main/workers/buddy-agent)，
+[buddy-agent](https://googleadsagent.ai)，
 可以完全跳过本地凭据，通过 SSE 连接：
 
 ```json
@@ -134,7 +134,7 @@ server = MCPServerStdio(
     env={
         "GOOGLE_ADS_CREDENTIALS": os.environ["GOOGLE_ADS_CREDENTIALS"],
         "GOOGLE_ADS_LOGIN_CUSTOMER_ID": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", ""),
-    }
+    },
 )
 # All 29 Google Ads tools automatically available
 ```
@@ -202,7 +202,7 @@ Google Ads API v23 拥有 70 多项服务。当前状态：
 > **googleads/google-ads-mcp** — https://github.com/googleads/google-ads-mcp  
 > 模式：MCP 单例、`search_stream` + `field_mask.paths`
 
-> **google-marketing-solutions/google_ads_mcp** — https://github.com/google-marketing-solutions/google_ads_mcp  
+> **google-marketing-solutions/google_ads_mcp** (no longer public)  
 > 模式：文档服务 MCP 工具、远程 OAuth、`omit_unselected_resource_names`
 
 ### 社区 (MIT)
