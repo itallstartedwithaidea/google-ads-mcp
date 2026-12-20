@@ -1,7 +1,7 @@
 # googleadsagent-mcp
 
 Google Ads API를 위한 MCP (Model Context Protocol) 서버 + 독립형 에이전트 SDK.  
-[googleadsagent.ai](https://googleadsagent.ai)에서 개발 · MIT 라이선스
+[ahmeego.com](https://ahmeego.com)에서 개발 · MIT 라이선스
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
@@ -107,7 +107,7 @@ Google Ads 슬래시 명령어와 에이전트 스킬을 포함한 전체 Gemini
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent)를 참조하세요.
 
 **원격 옵션** — Cloudflare Workers에
-[buddy-agent](https://googleadsagent.ai)를
+[buddy-agent](https://ahmeego.com)를
 배포하면 로컬 자격 증명 없이 SSE로 직접 연결할 수 있습니다:
 
 ```json
@@ -226,7 +226,7 @@ Google Ads API v23에는 70개 이상의 서비스가 있습니다. 현재 상�
 - **[google-ads-skills](https://github.com/itallstartedwithaidea/google-ads-skills)** — Claude용 Anthropic Agent 스킬 (분석, 감사, 쓰기, 수학, MCP)
 - **[google-ads-api-agent](https://github.com/itallstartedwithaidea/google-ads-api-agent)** — 28개 API 액션과 6개 서브 에이전트를 갖춘 완전한 Python 에이전트
 - **[google-ads-gemini-extension](https://github.com/itallstartedwithaidea/google-ads-gemini-extension)** — 22개 MCP 도구, 스킬, 명령어 및 테마를 갖춘 Gemini CLI 확장
-- **[googleadsagent.ai](https://googleadsagent.ai)** — Cloudflare 기반 프로덕션 배포 (Buddy), 시맨틱 메모리, 빌링 및 모니터링 포함
+- **[ahmeego.com](https://ahmeego.com)** — Cloudflare 기반 프로덕션 배포 (Buddy), 시맨틱 메모리, 빌링 및 모니터링 포함
 
 ---
 
@@ -238,4 +238,4 @@ FastMCP: Apache 2.0
 
 ---
 
-[googleadsagent.ai](https://googleadsagent.ai) · [Google Ads API 문서](https://developers.google.com/google-ads/api) · [MCP 사양](https://modelcontextprotocol.io)
+[ahmeego.com](https://ahmeego.com) · [Google Ads API 문서](https://developers.google.com/google-ads/api) · [MCP 사양](https://modelcontextprotocol.io)

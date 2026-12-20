@@ -25,7 +25,7 @@ All tool modules import it and register tools via `@mcp.tool()`. The server entr
 imports tool modules as side-effects to trigger registration.
 
 **Discarded from R1/R4:** Both place all tools in a single `server.py` / `google_ads_server.py`
-file. This works but doesn't scale. As the tool count grows (especially for googleadsagent.ai
+file. This works but doesn't scale. As the tool count grows (especially for ahmeego.com
 where we're building a 250-point audit engine), a monolithic file becomes unmaintainable.
 
 ```
@@ -183,7 +183,7 @@ This is the simplest possible dual-transport approach and adopted here.
 R3 hardcodes `streamable-http` and requires code changes to switch. R1/R2 use
 stdio only.
 
-For googleadsagent.ai's SaaS use case (serving MCP over HTTP to multiple users),
+For ahmeego.com's SaaS use case (serving MCP over HTTP to multiple users),
 the `--http` flag + env-var host/port config covers both Claude Desktop (stdio)
 and remote API access (HTTP) without separate codebases.
 

@@ -7,7 +7,7 @@ tools and resources. Strongly improves LLM query accuracy by giving the
 model on-demand access to field metadata.
 """
 
-from ads_mcp.coordinator import mcp
+from ads_mcp.coordinator import mcp, reference
 
 GAQL_REFERENCE = """
 # Google Ads Query Language (GAQL) Reference
@@ -116,7 +116,7 @@ https://developers.google.com/google-ads/api/fields/latest/overview
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=reference("GAQL reference"))
 def get_gaql_reference() -> str:
     """
     Return the GAQL (Google Ads Query Language) reference guide.
@@ -177,7 +177,7 @@ Cost fields are always in account currency, reported as micros.
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=reference("Workflow guide"))
 def get_workflow_guide() -> str:
     """
     Return the recommended workflow for using Google Ads MCP tools.

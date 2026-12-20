@@ -21,12 +21,12 @@ Standalone agent CLI:
     python scripts/cli.py
 
 ---
-Built by: It All Started With AI Idea / googleadsagent.ai
+Built by: It All Started With AI Idea / ahmeego.com
 Google Ads Python client: Copyright 2023 Google LLC (Apache 2.0)
   https://github.com/googleads/google-ads-python
 """
 
-__version__ = "1.0.3"
+__version__ = "1.1.0"
 __author__ = "It All Started With AI Idea"
 __license__ = "MIT"
 

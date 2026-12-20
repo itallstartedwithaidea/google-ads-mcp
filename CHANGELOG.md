@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 - 2026-12-20
+
+### Added
+- Every tool has a plain title and MCP safety labels: read-only tools say so, and write tools are marked as changing the account.
+- Server instructions for the AI client: name the account, report only numbers a tool returned, amounts are in the account's currency, and show each preview and wait for a yes.
+
+### Changed
+- A write with `confirm=True` runs only if the same call was previewed in the last 30 minutes. Skipping the preview, or changing an argument after it, is refused and nothing changes. Set `GADS_MCP_ALLOW_UNPREVIEWED=1` to turn this off for trusted scripts.
+- Links now point to ahmeego.com. googleadsagent.ai still redirects there.
+- Needs fastmcp 2.10 or later.
+
 ## 1.0.3 - 2026-12-20
 
 ### Added

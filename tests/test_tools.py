@@ -126,7 +126,7 @@ def test_env_credentials(monkeypatch, tmp_path):
 def test_writes_are_dry_run_by_default():
     for name, fn in inspect.getmembers(write, inspect.isfunction):
         params = inspect.signature(fn).parameters
-        if "confirm" in params:
+        if "confirm" in params and not name.startswith("_"):
             assert params["confirm"].default is False, name
 
 
@@ -220,6 +220,54 @@ def test_confirmed_writes_build_valid_requests(monkeypatch, tool, kwargs):
     service.search.side_effect = lambda **k: [row]
     monkeypatch.setattr(client, "get_service", lambda *a, **k: service)
     monkeypatch.setattr(write, "client_for", lambda login=None: client)
+    assert tool("1234567890", **kwargs)["dry_run"]
     result = tool("1234567890", confirm=True, **kwargs)
     assert not result.get("dry_run")
     assert "error" not in result
+
+
+def test_confirm_needs_a_matching_preview(monkeypatch):
+    monkeypatch.delenv("GADS_MCP_ALLOW_UNPREVIEWED", raising=False)
+    monkeypatch.setattr(write, "_previews", {})
+    sent = MagicMock()
+    monkeypatch.setattr(write, "client_for", lambda login=None: sent)
+    args = {"campaign_id": "1", "status": "PAUSED"}
+    with pytest.raises(ToolError, match="not been previewed"):
+        write.update_campaign_status("1234567890", confirm=True, **args)
+    write.update_campaign_status("1234567890", **args)
+    with pytest.raises(ToolError, match="not been previewed"):
+        write.update_campaign_status("1234567890", campaign_id="2", status="PAUSED", confirm=True)
+    sent.get_service.assert_not_called()
+
+
+def test_preview_is_used_once_and_expires(monkeypatch):
+    monkeypatch.delenv("GADS_MCP_ALLOW_UNPREVIEWED", raising=False)
+    monkeypatch.setattr(write, "_previews", {})
+    monkeypatch.setattr(write, "client_for", lambda login=None: MagicMock())
+    args = {"campaign_id": "1", "status": "ENABLED"}
+    write.update_campaign_status("1234567890", **args)
+    write.update_campaign_status("1234567890", confirm=True, **args)
+    with pytest.raises(ToolError):
+        write.update_campaign_status("1234567890", confirm=True, **args)
+    now = write.time.time()
+    write.update_campaign_status("1234567890", **args)
+    monkeypatch.setattr(write.time, "time", lambda: now + write.PREVIEW_TTL_SECONDS + 1)
+    with pytest.raises(ToolError):
+        write.update_campaign_status("1234567890", confirm=True, **args)
+
+
+def test_every_tool_has_a_title_and_safety_labels():
+    from ads_mcp.coordinator import mcp
+
+    for tool in asyncio.run(mcp.list_tools()):
+        assert tool.annotations, tool.name
+        a = tool.annotations.model_dump(by_alias=True)
+        assert a["title"], tool.name
+        writes = tool.name in {
+            n
+            for n, f in inspect.getmembers(write, inspect.isfunction)
+            if "confirm" in inspect.signature(f).parameters and not n.startswith("_")
+        }
+        assert a["readOnlyHint"] is (not writes), tool.name
+        if writes:
+            assert a["destructiveHint"] is True, tool.name

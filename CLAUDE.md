@@ -1,4 +1,4 @@
-# Google Ads MCP — googleadsagent.ai
+# Google Ads MCP — ahmeego.com
 
 An MCP server + agent SDK for the Google Ads API. Clean Python, full read/write access, works with Claude Desktop, Claude Code, and Cursor.
 

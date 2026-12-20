@@ -2,7 +2,7 @@
 
 An MCP (Model Context Protocol) server + standalone agent SDK for the Google Ads API.
 
-Built by [googleadsagent.ai](https://googleadsagent.ai) · MIT License
+Built by [ahmeego.com](https://ahmeego.com) · MIT License
 
 ## What is this?
 

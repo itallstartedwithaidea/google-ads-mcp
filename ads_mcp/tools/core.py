@@ -21,7 +21,7 @@ from fastmcp.exceptions import ToolError
 from google.ads.googleads.errors import GoogleAdsException
 
 from ads_mcp.auth import get_ads_client, normalize_customer_id
-from ads_mcp.coordinator import mcp
+from ads_mcp.coordinator import mcp, read_only
 from ads_mcp.utils import client_for, date_range, format_row, micros_to_currency
 
 logger = logging.getLogger(__name__)
@@ -75,7 +75,7 @@ def _run_search(
 # ─── Account tools ────────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("List accessible accounts"))
 def list_accessible_customers() -> list[str]:
     """
     Return customer IDs directly accessible by the authenticated user.
@@ -93,7 +93,7 @@ def list_accessible_customers() -> list[str]:
     return [rn.removeprefix("customers/") for rn in resp.resource_names]
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("List accounts and sub-accounts"))
 def list_accounts() -> dict[str, Any]:
     """
     List all accessible Google Ads accounts including MCC sub-accounts.
@@ -203,7 +203,8 @@ def list_accounts() -> dict[str, Any]:
         "type": "object",
         "properties": {"data": {"type": "array", "items": {"type": "object"}}},
         "required": ["data"],
-    }
+    },
+    annotations=read_only("Run a GAQL report query"),
 )
 def execute_gaql(
     query: str,
@@ -246,7 +247,7 @@ def execute_gaql(
 # ─── Convenience reporting tools ──────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Campaign performance"))
 def get_campaign_performance(
     customer_id: str,
     days: int = 30,
@@ -302,7 +303,7 @@ def get_campaign_performance(
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Keyword performance"))
 def get_keyword_performance(
     customer_id: str,
     days: int = 30,
@@ -355,7 +356,7 @@ def get_keyword_performance(
     return {"data": rows, "date_range": f"{start} to {end}"}
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Search terms report"))
 def get_search_terms(
     customer_id: str,
     days: int = 30,
@@ -404,7 +405,7 @@ def get_search_terms(
     return {"data": rows, "date_range": f"{start} to {end}"}
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Ad performance"))
 def get_ad_performance(
     customer_id: str,
     days: int = 30,
@@ -459,7 +460,7 @@ def get_ad_performance(
     return {"data": rows, "date_range": f"{start} to {end}"}
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Budget summary"))
 def get_account_budget_summary(
     customer_id: str,
     login_customer_id: str | None = None,
@@ -499,7 +500,7 @@ def get_account_budget_summary(
     return {"data": rows}
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Keyword ideas"))
 def generate_keyword_ideas(
     customer_id: str,
     keywords: list[str],
