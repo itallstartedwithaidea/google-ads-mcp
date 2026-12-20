@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 - 2026-12-20
+
+### Added
+- Listed in the official MCP Registry as `io.github.itallstartedwithaidea/google-ads-mcp`.
+- `googleadsagent-mcp` command, so `uvx googleadsagent-mcp` starts the server. `gads-mcp` still works.
+
 ## 1.0.2 - 2026-12-19
 
 ### Fixed

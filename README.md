@@ -3,6 +3,8 @@
 An MCP (Model Context Protocol) server + standalone agent SDK for the Google Ads API.  
 Built by [googleadsagent.ai](https://googleadsagent.ai) · MIT License
 
+<!-- mcp-name: io.github.itallstartedwithaidea/google-ads-mcp -->
+
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
 ---
