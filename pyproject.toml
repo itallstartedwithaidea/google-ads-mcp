@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "googleadsagent-mcp"
-version = "1.0.2"
+version = "1.0.3"
 description = "Google Ads MCP Server — googleadsagent.ai"
 readme = "README.md"
 license = { text = "MIT" }
@@ -31,6 +31,7 @@ dev = [
 
 [project.scripts]
 gads-mcp       = "ads_mcp.server:run"         # MCP server (stdio or --http)
+googleadsagent-mcp = "ads_mcp.server:run"     # same server; lets `uvx googleadsagent-mcp` start it
 gads-agent     = "scripts.cli:main"            # standalone agent CLI
 gads-validate  = "scripts.validate:main"       # health check
 
