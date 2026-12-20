@@ -53,6 +53,16 @@ def micros_to_currency(micros: int, decimals: int = 2) -> float:
     return round(micros / 1_000_000, decimals)
 
 
+def money(amount: float) -> str:
+    """
+    Format an amount for a preview or receipt.
+
+    Amounts are in the account's own currency, which is often not US dollars,
+    so no currency symbol is assumed.
+    """
+    return f"{amount:.2f} (account currency)"
+
+
 def date_range(days: int) -> tuple[str, str]:
     """
     Return (start, end) as YYYY-MM-DD for the last N full days, ending yesterday.

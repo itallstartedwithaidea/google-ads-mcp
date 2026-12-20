@@ -30,3 +30,13 @@ class TestMicrosToCurrency:
 
     def test_zero(self):
         assert micros_to_currency(0) == 0.0
+
+
+def test_money_does_not_assume_dollars():
+    from pathlib import Path
+
+    from ads_mcp.utils import money
+
+    assert money(50) == "50.00 (account currency)"
+    write_src = (Path(__file__).parent.parent / "ads_mcp/tools/write.py").read_text()
+    assert 'f"$' not in write_src

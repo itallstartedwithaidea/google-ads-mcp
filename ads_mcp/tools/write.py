@@ -26,7 +26,7 @@ from fastmcp.exceptions import ToolError
 
 from ads_mcp.auth import normalize_customer_id
 from ads_mcp.coordinator import mcp
-from ads_mcp.utils import client_for
+from ads_mcp.utils import client_for, money
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +88,7 @@ def update_campaign_budget(
     preview = {
         "customer_id": normalize_customer_id(customer_id),
         "campaign_id": campaign_id,
-        "new_daily_budget": f"${new_daily_budget_dollars:.2f}",
+        "new_daily_budget": money(new_daily_budget_dollars),
     }
 
     if not confirm:
@@ -127,7 +127,7 @@ def update_campaign_budget(
         return {
             "status": "success",
             "resource_name": result.results[0].resource_name,
-            "new_daily_budget": f"${new_daily_budget_dollars:.2f}",
+            "new_daily_budget": money(new_daily_budget_dollars),
             "campaign_id": campaign_id,
         }
     except GoogleAdsException as e:
@@ -288,7 +288,7 @@ def update_keyword_bid(
         "customer_id": normalize_customer_id(customer_id),
         "ad_group_id": ad_group_id,
         "criterion_id": criterion_id,
-        "new_cpc_bid": f"${cpc_bid_dollars:.2f}",
+        "new_cpc_bid": money(cpc_bid_dollars),
     }
 
     if not confirm:
@@ -309,7 +309,7 @@ def update_keyword_bid(
         return {
             "status": "success",
             "criterion_id": criterion_id,
-            "new_cpc_bid": f"${cpc_bid_dollars:.2f}",
+            "new_cpc_bid": money(cpc_bid_dollars),
             "resource_name": result.results[0].resource_name,
         }
     except GoogleAdsException as e:
@@ -613,9 +613,9 @@ def create_campaign(
         "customer_id": normalize_customer_id(customer_id),
         "name": name,
         "type": campaign_type,
-        "daily_budget": f"${daily_budget_dollars:.2f}",
+        "daily_budget": money(daily_budget_dollars),
         "bidding_strategy": bidding_strategy,
-        "target_cpa": f"${target_cpa:.2f}" if target_cpa else None,
+        "target_cpa": money(target_cpa) if target_cpa else None,
         "target_roas": target_roas,
         "geo_targets": geo_targets,
         "start_date": start_date,
@@ -725,7 +725,7 @@ def create_campaign(
             "resource_name": result.results[0].resource_name,
             "name": name,
             "type": campaign_type,
-            "daily_budget": f"${daily_budget_dollars:.2f}",
+            "daily_budget": money(daily_budget_dollars),
             "initial_status": status,
             "geo_targeting": geo_result,
             "next_steps": [
@@ -821,7 +821,7 @@ def create_ad_group(
         "campaign_id": campaign_id,
         "name": name,
         "default_cpc_bid": (
-            f"${cpc_bid_dollars:.2f}" if cpc_bid_dollars else "inherits campaign default"
+            money(cpc_bid_dollars) if cpc_bid_dollars else "inherits campaign default"
         ),
         "status": status,
     }
@@ -904,9 +904,9 @@ def switch_bidding_strategy(
         "customer_id": normalize_customer_id(customer_id),
         "campaign_id": campaign_id,
         "new_strategy": new_strategy,
-        "target_cpa": f"${target_cpa:.2f}" if target_cpa else None,
+        "target_cpa": money(target_cpa) if target_cpa else None,
         "target_roas": target_roas,
-        "max_cpc_limit": f"${max_cpc_limit:.2f}" if max_cpc_limit else None,
+        "max_cpc_limit": money(max_cpc_limit) if max_cpc_limit else None,
     }
 
     if not confirm:
@@ -958,7 +958,7 @@ def switch_bidding_strategy(
             "status": "success",
             "campaign_id": campaign_id,
             "new_strategy": new_strategy,
-            "target_cpa": f"${target_cpa:.2f}" if target_cpa else None,
+            "target_cpa": money(target_cpa) if target_cpa else None,
             "target_roas": target_roas,
             "resource_name": result.results[0].resource_name,
         }
