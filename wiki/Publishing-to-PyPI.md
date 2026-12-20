@@ -12,7 +12,7 @@ Releases use **PyPI Trusted Publishing** — no API tokens needed.
 
 ## One-time PyPI setup
 
-Before your first publish, register the trusted publisher on PyPI:
+Done on Dec 19, 2026: PyPI trusts `publish.yml` in this repo with environment `pypi`. These steps are only for a new project:
 
 1. Go to [pypi.org](https://pypi.org) and sign in (or create an account)
 2. Go to **Your projects** → **Publishing** → **Add a new pending publisher**
@@ -50,6 +50,14 @@ The workflow runs automatically. Check the **Actions** tab for status.
 ## Version scheme
 
 Follow [semver](https://semver.org):
-- `0.x.y` — pre-1.0 development (current)
+- `1.x.y` — current (1.0.3 as of Dec 20, 2026)
 - Bump minor (`0.3.0` → `0.4.0`) for new tools or features
 - Bump patch (`0.3.0` → `0.3.1`) for bug fixes
+
+## Official MCP Registry
+
+The server is listed as `io.github.itallstartedwithaidea/google-ads-mcp`. After a PyPI release:
+
+1. Set the same version in `server.json` (top level and under `packages`).
+2. Keep the `<!-- mcp-name: io.github.itallstartedwithaidea/google-ads-mcp -->` line in `README.md`. The registry checks for it in the README on PyPI.
+3. Run `mcp-publisher login github` (enter the one-time code at github.com/login/device), then `mcp-publisher publish` in the repo folder.
