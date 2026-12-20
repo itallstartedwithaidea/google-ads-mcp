@@ -1,7 +1,7 @@
 # googleadsagent-mcp
 
 一个用于 Google Ads API 的 MCP（Model Context Protocol）服务器 + 独立代理 SDK。  
-由 [googleadsagent.ai](https://googleadsagent.ai) 构建 · MIT 许可证
+由 [ahmeego.com](https://ahmeego.com) 构建 · MIT 许可证
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
@@ -107,7 +107,7 @@ Claude Code 会自动发现 `.mcp.json`。`CLAUDE.md` 是专门为 Claude Code �
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent)。
 
 **远程选项** — 如果您在 Cloudflare Workers 上部署了
-[buddy-agent](https://googleadsagent.ai)，
+[buddy-agent](https://ahmeego.com)，
 可以完全跳过本地凭据，通过 SSE 连接：
 
 ```json
@@ -226,7 +226,7 @@ Google Ads API v23 拥有 70 多项服务。当前状态：
 - **[google-ads-skills](https://github.com/itallstartedwithaidea/google-ads-skills)** — 用于 Claude 的 Anthropic Agent 技能（分析、审计、写入、数学、MCP）
 - **[google-ads-api-agent](https://github.com/itallstartedwithaidea/google-ads-api-agent)** — 完整的 Python 代理，包含 28 个 API 操作和 6 个子代理
 - **[google-ads-gemini-extension](https://github.com/itallstartedwithaidea/google-ads-gemini-extension)** — Gemini CLI 扩展，包含 22 个 MCP 工具、技能、命令和主题
-- **[googleadsagent.ai](https://googleadsagent.ai)** — 生产部署（Buddy），运行在 Cloudflare 上，具备语义记忆、计费和监控功能
+- **[ahmeego.com](https://ahmeego.com)** — 生产部署（Buddy），运行在 Cloudflare 上，具备语义记忆、计费和监控功能
 
 ---
 
@@ -238,4 +238,4 @@ FastMCP：Apache 2.0
 
 ---
 
-[googleadsagent.ai](https://googleadsagent.ai) · [Google Ads API 文档](https://developers.google.com/google-ads/api) · [MCP 规范](https://modelcontextprotocol.io)
+[ahmeego.com](https://ahmeego.com) · [Google Ads API 文档](https://developers.google.com/google-ads/api) · [MCP 规范](https://modelcontextprotocol.io)

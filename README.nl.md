@@ -1,7 +1,7 @@
 # googleadsagent-mcp
 
 Een MCP (Model Context Protocol) server + zelfstandige agent-SDK voor de Google Ads API.  
-Gebouwd door [googleadsagent.ai](https://googleadsagent.ai) · MIT-licentie
+Gebouwd door [ahmeego.com](https://ahmeego.com) · MIT-licentie
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
@@ -108,7 +108,7 @@ Voor de volledige Gemini CLI-configuratie met Google Ads slash-commando's en age
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent).
 
 **Externe optie** — als je de
-[buddy-agent](https://googleadsagent.ai)
+[buddy-agent](https://ahmeego.com)
 op Cloudflare Workers deployt, kun je lokale inloggegevens volledig overslaan en verbinden via SSE:
 
 ```json
@@ -227,7 +227,7 @@ Volledige toewijzingstabel per functie: [`docs/SERVICES.md`](docs/SERVICES.md)
 - **[google-ads-skills](https://github.com/itallstartedwithaidea/google-ads-skills)** — Anthropic Agent-vaardigheden voor Claude (analyse, audit, schrijven, wiskunde, MCP)
 - **[google-ads-api-agent](https://github.com/itallstartedwithaidea/google-ads-api-agent)** — Volledige Python-agent met 28 API-acties en 6 sub-agents
 - **[google-ads-gemini-extension](https://github.com/itallstartedwithaidea/google-ads-gemini-extension)** — Gemini CLI-extensie met 22 MCP-tools, vaardigheden, commando's en thema's
-- **[googleadsagent.ai](https://googleadsagent.ai)** — Productie-implementatie (Buddy) op Cloudflare met semantisch geheugen, facturering en monitoring
+- **[ahmeego.com](https://ahmeego.com)** — Productie-implementatie (Buddy) op Cloudflare met semantisch geheugen, facturering en monitoring
 
 ---
 
@@ -239,4 +239,4 @@ FastMCP: Apache 2.0
 
 ---
 
-[googleadsagent.ai](https://googleadsagent.ai) · [Google Ads API-documentatie](https://developers.google.com/google-ads/api) · [MCP-specificatie](https://modelcontextprotocol.io)
+[ahmeego.com](https://ahmeego.com) · [Google Ads API-documentatie](https://developers.google.com/google-ads/api) · [MCP-specificatie](https://modelcontextprotocol.io)

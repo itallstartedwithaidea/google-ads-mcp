@@ -21,7 +21,7 @@ from typing import Any
 from fastmcp.exceptions import ToolError
 
 from ads_mcp.auth import normalize_customer_id
-from ads_mcp.coordinator import mcp
+from ads_mcp.coordinator import mcp, read_only
 from ads_mcp.utils import client_for, date_range, format_row, micros_to_currency
 
 logger = logging.getLogger(__name__)
@@ -57,7 +57,7 @@ def _search(
 # ─── Auction Insights ─────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Auction insights"))
 def get_auction_insights(
     customer_id: str,
     days: int = 30,
@@ -144,7 +144,7 @@ def get_auction_insights(
 # ─── Change History ───────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Change history"))
 def get_change_history(
     customer_id: str,
     days: int = 7,
@@ -211,7 +211,7 @@ def get_change_history(
 # ─── Device Performance ───────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Device performance"))
 def get_device_performance(
     customer_id: str,
     days: int = 30,
@@ -265,7 +265,7 @@ def get_device_performance(
 # ─── Geographic Performance ───────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Location performance"))
 def get_geo_performance(
     customer_id: str,
     days: int = 30,
@@ -332,7 +332,7 @@ def get_geo_performance(
 # ─── Recommendations ─────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Google's recommendations"))
 def get_recommendations(
     customer_id: str,
     recommendation_type: str | None = None,
@@ -380,7 +380,7 @@ def get_recommendations(
 # ─── PMax Enhanced Reporting ──────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Performance Max results"))
 def get_pmax_performance(
     customer_id: str,
     days: int = 30,
@@ -465,7 +465,7 @@ def get_pmax_performance(
 # ─── Impression Share ─────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=read_only("Impression share"))
 def get_impression_share(
     customer_id: str,
     days: int = 30,

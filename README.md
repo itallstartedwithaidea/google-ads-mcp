@@ -1,7 +1,7 @@
 # googleadsagent-mcp
 
 An MCP (Model Context Protocol) server + standalone agent SDK for the Google Ads API.  
-Built by [googleadsagent.ai](https://googleadsagent.ai) · MIT License
+Built by [ahmeego.com](https://ahmeego.com) · MIT License
 
 <!-- mcp-name: io.github.itallstartedwithaidea/google-ads-mcp -->
 
@@ -114,7 +114,7 @@ For the full Gemini CLI setup with Google Ads slash commands and agent skills, s
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent).
 
 **Remote option** — if you deploy the
-[buddy-agent](https://googleadsagent.ai)
+[buddy-agent](https://ahmeego.com)
 on Cloudflare Workers, you can skip local credentials entirely and connect via SSE:
 
 ```json
@@ -163,6 +163,14 @@ server = MCPServerStdio(
 `update_campaign_budget` · `update_campaign_status` · `update_ad_group_status` · `update_keyword_bid`
 `add_keywords` · `add_negative_keywords` · `remove_negative_keyword` · `create_campaign`
 `create_ad_group` · `switch_bidding_strategy` · `generic_mutate`
+
+Every write tool previews first and changes nothing. A call with `confirm=True` runs only if
+the same call, with the same arguments, was previewed in the last 30 minutes, so the change
+that runs is the one the user saw. For trusted scripts, `GADS_MCP_ALLOW_UNPREVIEWED=1` turns
+this check off.
+
+Every tool carries a title and MCP safety labels (read-only, or changes the account), so
+clients know which calls to ask about first.
 
 ### Doc Tools
 `get_gaql_reference` · `get_workflow_guide`
@@ -233,7 +241,7 @@ Full per-feature attribution table: [`docs/SERVICES.md`](docs/SERVICES.md)
 - **[google-ads-skills](https://github.com/itallstartedwithaidea/google-ads-skills)** — Anthropic Agent Skills for Claude (analysis, audit, write, math, MCP)
 - **[google-ads-api-agent](https://github.com/itallstartedwithaidea/google-ads-api-agent)** — Full Python agent with 28 API actions and 6 sub-agents
 - **[google-ads-gemini-extension](https://github.com/itallstartedwithaidea/google-ads-gemini-extension)** — Gemini CLI extension with 22 MCP tools, skills, commands, and themes
-- **[googleadsagent.ai](https://googleadsagent.ai)** — Production deployment (Buddy) on Cloudflare with semantic memory, billing, and monitoring
+- **[ahmeego.com](https://ahmeego.com)** — Production deployment (Buddy) on Cloudflare with semantic memory, billing, and monitoring
 
 ---
 
@@ -245,4 +253,4 @@ FastMCP: Apache 2.0
 
 ---
 
-[googleadsagent.ai](https://googleadsagent.ai) · [Google Ads API Docs](https://developers.google.com/google-ads/api) · [MCP Spec](https://modelcontextprotocol.io)
+[ahmeego.com](https://ahmeego.com) · [Google Ads API Docs](https://developers.google.com/google-ads/api) · [MCP Spec](https://modelcontextprotocol.io)

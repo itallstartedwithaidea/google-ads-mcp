@@ -332,10 +332,10 @@ MCP_SERVER_URL=http://localhost:8000/mcp
 | PMax enhanced reporting | `itallstartedwithaidea/google-ads-api-agent` | MIT | https://github.com/itallstartedwithaidea/google-ads-api-agent |
 | Device + geo performance segmentation | `itallstartedwithaidea/google-ads-api-agent` | MIT | https://github.com/itallstartedwithaidea/google-ads-api-agent |
 | Filter-First Architecture / CEP protocol | `itallstartedwithaidea/google-ads-api-agent` | MIT | https://github.com/itallstartedwithaidea/google-ads-api-agent |
-| Dry-run confirm pattern for write tools | Original (googleadsagent.ai) | MIT | — |
-| Unified auth layer (3-strategy) | Original (googleadsagent.ai) | MIT | — |
-| Standalone agent CLI + orchestrator | Original (googleadsagent.ai) | MIT | — |
-| CLAUDE.md / Claude Code integration | Original (googleadsagent.ai) | MIT | — |
+| Dry-run confirm pattern for write tools | Original (ahmeego.com) | MIT | — |
+| Unified auth layer (3-strategy) | Original (ahmeego.com) | MIT | — |
+| Standalone agent CLI + orchestrator | Original (ahmeego.com) | MIT | — |
+| CLAUDE.md / Claude Code integration | Original (ahmeego.com) | MIT | — |
 
 ---
 

@@ -4,15 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "googleadsagent-mcp"
-version = "1.0.3"
-description = "Google Ads MCP Server — googleadsagent.ai"
+version = "1.1.0"
+description = "Google Ads MCP server by Ahmeego (ahmeego.com)"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{name = "It All Started With AI Idea", email = "john@itallstartedwithaidea.com"}]
 keywords = ["google-ads", "mcp", "ai", "claude", "ppc", "advertising"]
 dependencies = [
-    "fastmcp>=2.0.0",
+    "fastmcp>=2.10.0",
     "google-ads>=30.0.0",
     "google-auth>=2.25.2",
     "google-auth-oauthlib>=1.1.0",
@@ -36,7 +36,7 @@ gads-agent     = "scripts.cli:main"            # standalone agent CLI
 gads-validate  = "scripts.validate:main"       # health check
 
 [project.urls]
-Homepage      = "https://googleadsagent.ai"
+Homepage      = "https://ahmeego.com"
 Repository    = "https://github.com/itallstartedwithaidea/google-ads-mcp"
 Documentation = "https://github.com/itallstartedwithaidea/google-ads-mcp#readme"
 

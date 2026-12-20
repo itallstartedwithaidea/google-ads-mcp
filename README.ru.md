@@ -1,7 +1,7 @@
 # googleadsagent-mcp
 
 MCP (Model Context Protocol) сервер + автономный агентский SDK для Google Ads API.  
-Создано [googleadsagent.ai](https://googleadsagent.ai) · Лицензия MIT
+Создано [ahmeego.com](https://ahmeego.com) · Лицензия MIT
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
@@ -107,7 +107,7 @@ Claude Code автоматически обнаруживает `.mcp.json`. `CL
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent).
 
 **Удалённый вариант** — если вы развернули
-[buddy-agent](https://googleadsagent.ai)
+[buddy-agent](https://ahmeego.com)
 на Cloudflare Workers, можно полностью обойтись без локальных учётных данных и подключиться через SSE:
 
 ```json
@@ -226,7 +226,7 @@ Google Ads API v23 включает более 70 сервисов. Текущи
 - **[google-ads-skills](https://github.com/itallstartedwithaidea/google-ads-skills)** — Навыки Anthropic Agent для Claude (анализ, аудит, запись, математика, MCP)
 - **[google-ads-api-agent](https://github.com/itallstartedwithaidea/google-ads-api-agent)** — Полноценный Python-агент с 28 API-действиями и 6 суб-агентами
 - **[google-ads-gemini-extension](https://github.com/itallstartedwithaidea/google-ads-gemini-extension)** — Расширение Gemini CLI с 22 MCP-инструментами, навыками, командами и темами
-- **[googleadsagent.ai](https://googleadsagent.ai)** — Продакшн-развёртывание (Buddy) на Cloudflare с семантической памятью, биллингом и мониторингом
+- **[ahmeego.com](https://ahmeego.com)** — Продакшн-развёртывание (Buddy) на Cloudflare с семантической памятью, биллингом и мониторингом
 
 ---
 
@@ -238,4 +238,4 @@ FastMCP: Apache 2.0
 
 ---
 
-[googleadsagent.ai](https://googleadsagent.ai) · [Документация Google Ads API](https://developers.google.com/google-ads/api) · [Спецификация MCP](https://modelcontextprotocol.io)
+[ahmeego.com](https://ahmeego.com) · [Документация Google Ads API](https://developers.google.com/google-ads/api) · [Спецификация MCP](https://modelcontextprotocol.io)

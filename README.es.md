@@ -1,7 +1,7 @@
 # googleadsagent-mcp
 
 Un servidor MCP (Model Context Protocol) + SDK de agente autónomo para la API de Google Ads.  
-Creado por [googleadsagent.ai](https://googleadsagent.ai) · Licencia MIT
+Creado por [ahmeego.com](https://ahmeego.com) · Licencia MIT
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
@@ -108,7 +108,7 @@ Para la configuración completa de Gemini CLI con comandos slash de Google Ads y
 [gemini-cli-googleadsagent](https://github.com/itallstartedwithaidea/gemini-cli-googleadsagent).
 
 **Opción remota** — si despliegas el
-[buddy-agent](https://googleadsagent.ai)
+[buddy-agent](https://ahmeego.com)
 en Cloudflare Workers, puedes omitir las credenciales locales y conectarte vía SSE:
 
 ```json
@@ -227,7 +227,7 @@ Tabla de atribución detallada por funcionalidad: [`docs/SERVICES.md`](docs/SERV
 - **[google-ads-skills](https://github.com/itallstartedwithaidea/google-ads-skills)** — Habilidades Anthropic Agent para Claude (análisis, auditoría, escritura, matemáticas, MCP)
 - **[google-ads-api-agent](https://github.com/itallstartedwithaidea/google-ads-api-agent)** — Agente Python completo con 28 acciones API y 6 sub-agentes
 - **[google-ads-gemini-extension](https://github.com/itallstartedwithaidea/google-ads-gemini-extension)** — Extensión Gemini CLI con 22 herramientas MCP, habilidades, comandos y temas
-- **[googleadsagent.ai](https://googleadsagent.ai)** — Despliegue en producción (Buddy) en Cloudflare con memoria semántica, facturación y monitorización
+- **[ahmeego.com](https://ahmeego.com)** — Despliegue en producción (Buddy) en Cloudflare con memoria semántica, facturación y monitorización
 
 ---
 
@@ -239,4 +239,4 @@ FastMCP: Apache 2.0
 
 ---
 
-[googleadsagent.ai](https://googleadsagent.ai) · [Documentación API de Google Ads](https://developers.google.com/google-ads/api) · [Especificación MCP](https://modelcontextprotocol.io)
+[ahmeego.com](https://ahmeego.com) · [Documentación API de Google Ads](https://developers.google.com/google-ads/api) · [Especificación MCP](https://modelcontextprotocol.io)

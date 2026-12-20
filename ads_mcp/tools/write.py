@@ -3,6 +3,8 @@ Write/mutate tools for Google Ads MCP.
 
 ALL mutate tools are DRY-RUN by default. Pass confirm=True to execute.
 Claude should always show the preview to the user before passing confirm=True.
+A confirm=True call runs only if the same call (same arguments) was previewed
+in the last 30 minutes; see _gate().
 
 Never sends confirm=False — that is not a valid parameter. The user must
 explicitly pass confirm=True to trigger any mutation.
@@ -18,14 +20,20 @@ Sources:
     10_google_ads_mutate.py        → generic_mutate (power-user escape hatch)
 """
 
+import hashlib
+import inspect
+import json
 import logging
+import os
+import threading
+import time
 from datetime import date
 from typing import Any
 
 from fastmcp.exceptions import ToolError
 
 from ads_mcp.auth import normalize_customer_id
-from ads_mcp.coordinator import mcp
+from ads_mcp.coordinator import change, create, mcp
 from ads_mcp.utils import client_for, money
 
 logger = logging.getLogger(__name__)
@@ -46,8 +54,60 @@ def _dry_run_response(action: str, preview: dict) -> dict:
         "dry_run": True,
         "action": action,
         "preview": preview,
-        "next_step": "Pass confirm=True to execute this operation.",
+        "next_step": (
+            "Nothing has changed yet. Show this preview to the user. After they approve, "
+            "call again with the same arguments and confirm=True."
+        ),
     }
+
+
+# A change runs only after the same call was previewed, as Buddy does. The
+# preview is what the user approves, so a confirm=True that skipped it, or
+# that changed an argument since, is refused. Set GADS_MCP_ALLOW_UNPREVIEWED=1
+# to turn this off for trusted scripts.
+PREVIEW_TTL_SECONDS = 30 * 60
+_previews: dict[str, float] = {}
+_previews_lock = threading.Lock()
+
+
+def _call_key(action: str, frame) -> str:
+    """Hash the tool name and every argument of the calling tool except confirm."""
+    code = frame.f_code
+    names = code.co_varnames[: code.co_argcount + code.co_kwonlyargcount]
+    args = {n: frame.f_locals[n] for n in names if n != "confirm"}
+    raw = json.dumps([action, args], sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _gate(action: str, preview: dict, confirm: bool) -> dict | None:
+    """
+    Return the preview when confirm is False, and remember the call.
+
+    When confirm is True, return None (go ahead) only if this exact call was
+    previewed in the last 30 minutes; otherwise refuse.
+    """
+    frame = inspect.currentframe().f_back
+    try:
+        key = _call_key(action, frame)
+    finally:
+        del frame
+    now = time.time()
+    with _previews_lock:
+        for k, t in list(_previews.items()):
+            if now - t > PREVIEW_TTL_SECONDS:
+                del _previews[k]
+        if not confirm:
+            _previews[key] = now
+            return _dry_run_response(action, preview)
+        if os.getenv("GADS_MCP_ALLOW_UNPREVIEWED") == "1":
+            return None
+        if _previews.pop(key, None) is None:
+            raise ToolError(
+                "Nothing was changed. This exact change has not been previewed. "
+                "Call the tool again without confirm, show the user the preview, "
+                "and pass confirm=True with the same arguments only after they approve."
+            )
+    return None
 
 
 def _ads_error(exc) -> dict:
@@ -61,7 +121,7 @@ def _ads_error(exc) -> dict:
 # ─── Budget ───────────────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=change("Change a campaign budget (asks to confirm)"))
 def update_campaign_budget(
     customer_id: str,
     campaign_id: str,
@@ -91,8 +151,9 @@ def update_campaign_budget(
         "new_daily_budget": money(new_daily_budget_dollars),
     }
 
-    if not confirm:
-        return _dry_run_response("update_campaign_budget", preview)
+    gate = _gate("update_campaign_budget", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -137,7 +198,7 @@ def update_campaign_budget(
 # ─── Campaign Status ──────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=change("Pause or enable a campaign (asks to confirm)"))
 def update_campaign_status(
     customer_id: str,
     campaign_id: str,
@@ -171,8 +232,9 @@ def update_campaign_status(
         "new_status": status,
     }
 
-    if not confirm:
-        return _dry_run_response("update_campaign_status", preview)
+    gate = _gate("update_campaign_status", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -199,7 +261,7 @@ def update_campaign_status(
 # ─── Ad Group Status ──────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=change("Pause or enable an ad group (asks to confirm)"))
 def update_ad_group_status(
     customer_id: str,
     ad_group_id: str,
@@ -231,8 +293,9 @@ def update_ad_group_status(
         "new_status": status,
     }
 
-    if not confirm:
-        return _dry_run_response("update_ad_group_status", preview)
+    gate = _gate("update_ad_group_status", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -258,7 +321,7 @@ def update_ad_group_status(
 # ─── Keyword Bid ──────────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=change("Change a keyword bid (asks to confirm)"))
 def update_keyword_bid(
     customer_id: str,
     ad_group_id: str,
@@ -291,8 +354,9 @@ def update_keyword_bid(
         "new_cpc_bid": money(cpc_bid_dollars),
     }
 
-    if not confirm:
-        return _dry_run_response("update_keyword_bid", preview)
+    gate = _gate("update_keyword_bid", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -319,7 +383,7 @@ def update_keyword_bid(
 # ─── Add Keywords ─────────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=create("Add keywords (asks to confirm)"))
 def add_keywords(
     customer_id: str,
     ad_group_id: str,
@@ -371,8 +435,9 @@ def add_keywords(
         "count": len(valid),
     }
 
-    if not confirm:
-        return _dry_run_response("add_keywords", preview)
+    gate = _gate("add_keywords", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -407,7 +472,7 @@ def add_keywords(
 # ─── Negative Keywords ────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=create("Add negative keywords (asks to confirm)"))
 def add_negative_keywords(
     customer_id: str,
     campaign_id: str,
@@ -448,8 +513,9 @@ def add_negative_keywords(
         "count": len(keywords),
     }
 
-    if not confirm:
-        return _dry_run_response("add_negative_keywords", preview)
+    gate = _gate("add_negative_keywords", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -479,7 +545,7 @@ def add_negative_keywords(
         return _ads_error(e)
 
 
-@mcp.tool()
+@mcp.tool(annotations=change("Remove a negative keyword (asks to confirm)"))
 def remove_negative_keyword(
     customer_id: str,
     resource_name: str,
@@ -509,8 +575,9 @@ def remove_negative_keyword(
         "resource_name_to_remove": resource_name,
     }
 
-    if not confirm:
-        return _dry_run_response("remove_negative_keyword", preview)
+    gate = _gate("remove_negative_keyword", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -543,7 +610,7 @@ def remove_negative_keyword(
 # ─── Campaign Creator ─────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=create("Create a campaign (asks to confirm)"))
 def create_campaign(
     customer_id: str,
     name: str,
@@ -629,8 +696,9 @@ def create_campaign(
         ),
     }
 
-    if not confirm:
-        return _dry_run_response("create_campaign", preview)
+    gate = _gate("create_campaign", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -788,7 +856,7 @@ def _add_geo_targets(client, cid: str, campaign_id: str, geo_targets: list) -> d
 # ─── Ad Group Creator ─────────────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=create("Create an ad group (asks to confirm)"))
 def create_ad_group(
     customer_id: str,
     campaign_id: str,
@@ -826,8 +894,9 @@ def create_ad_group(
         "status": status,
     }
 
-    if not confirm:
-        return _dry_run_response("create_ad_group", preview)
+    gate = _gate("create_ad_group", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -857,7 +926,7 @@ def create_ad_group(
 # ─── Switch Bidding Strategy ──────────────────────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=change("Change bidding strategy (asks to confirm)"))
 def switch_bidding_strategy(
     customer_id: str,
     campaign_id: str,
@@ -909,8 +978,9 @@ def switch_bidding_strategy(
         "max_cpc_limit": money(max_cpc_limit) if max_cpc_limit else None,
     }
 
-    if not confirm:
-        return _dry_run_response("switch_bidding_strategy", preview)
+    gate = _gate("switch_bidding_strategy", preview, confirm)
+    if gate:
+        return gate
 
     client = _client(login_customer_id)
     cid = normalize_customer_id(customer_id)
@@ -969,7 +1039,7 @@ def switch_bidding_strategy(
 # ─── Generic Mutate (power-user escape hatch) ─────────────────────────────────
 
 
-@mcp.tool()
+@mcp.tool(annotations=create("Advanced change (asks to confirm)"))
 def generic_mutate(
     customer_id: str,
     resource_type: str,
@@ -1040,8 +1110,9 @@ def generic_mutate(
         "update_fields": update_fields,
     }
 
-    if not confirm:
-        return _dry_run_response("generic_mutate", preview)
+    gate = _gate("generic_mutate", preview, confirm)
+    if gate:
+        return gate
 
     from google.ads.googleads.errors import GoogleAdsException
 
