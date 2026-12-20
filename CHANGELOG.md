@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 - 2026-12-19
 
 ### Fixed
 - Budget, bid and target CPA previews no longer print "$" on accounts in other currencies. They say "account currency".

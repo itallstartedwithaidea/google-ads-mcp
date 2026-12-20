@@ -240,7 +240,7 @@ ads_mcp/tools/          ← sub-package with tools
 ### Install options
 
 ```bash
-# From PyPI (once published)
+# From PyPI
 pip install googleadsagent-mcp
 
 # From GitHub directly (works today)
