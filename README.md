@@ -16,7 +16,7 @@ pip install git+https://github.com/itallstartedwithaidea/google-ads-mcp.git
 # With uv
 uv add git+https://github.com/itallstartedwithaidea/google-ads-mcp.git
 
-# From PyPI (1.0.0 for now, without the fixes in CHANGELOG.md under 1.0.1)
+# From PyPI
 pip install googleadsagent-mcp
 
 # From source
