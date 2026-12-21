@@ -32,6 +32,8 @@ All 23+ tools available via MCP. Tools are organized into four categories.
 
 **All write tools require `confirm=True` to execute. Default is dry-run mode (preview only).**
 
+Since 1.1.0, `confirm=True` runs only if the same call, with the same arguments, was previewed in the last 30 minutes. A confirm that skipped the preview or changed an argument is refused and nothing changes. Trusted scripts can set `GADS_MCP_ALLOW_UNPREVIEWED=1` to turn this off.
+
 | Tool | Parameters | Description |
 |------|-----------|-------------|
 | `update_campaign_budget` | `customer_id`, `campaign_id`, `new_daily_budget_dollars`, `confirm` | Change daily budget |
