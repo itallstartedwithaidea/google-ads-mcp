@@ -6,8 +6,9 @@ Built by [ahmeego.com](https://ahmeego.com) · MIT License
 <!-- mcp-name: io.github.itallstartedwithaidea/google-ads-mcp -->
 
 [![google-ads-mcp MCP server on Glama](https://glama.ai/mcp/servers/itallstartedwithaidea/google-ads-mcp/badges/score.svg)](https://glama.ai/mcp/servers/itallstartedwithaidea/google-ads-mcp)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/itallstartedwithaidea/google-ads-mcp)
 
-Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.itallstartedwithaidea/google-ads-mcp) as `io.github.itallstartedwithaidea/google-ads-mcp`, and on [Glama](https://glama.ai/mcp/servers/itallstartedwithaidea/google-ads-mcp), where you can browse the tools and try the server before installing it. Prefer a hosted version with Google sign-in? See [Buddy by Ahmeego](https://ahmeego.com/docs/mcp/).
+Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.itallstartedwithaidea/google-ads-mcp) as `io.github.itallstartedwithaidea/google-ads-mcp`, on [mcpservers.org](https://mcpservers.org/servers/itallstartedwithaidea/google-ads-mcp), and on [Glama](https://glama.ai/mcp/servers/itallstartedwithaidea/google-ads-mcp), where you can browse the tools and try the server before installing it. Prefer a hosted version with Google sign-in? See [Buddy by Ahmeego](https://ahmeego.com/docs/mcp/).
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh.md) | [Nederlands](README.nl.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 
