@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-21
+
+### Changed
+- The command-line agent (`scripts/cli.py`) uses Claude Sonnet 5.6 by default. Use `--model claude-opus-5-6` for Opus. The MCP server and its tools are unchanged.
+
 ## 1.1.0 - 2026-12-20
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "googleadsagent-mcp"
-version = "1.1.0"
+version = "1.1.1"
 description = "Google Ads MCP server by Ahmeego (ahmeego.com)"
 readme = "README.md"
 license = { text = "MIT" }
