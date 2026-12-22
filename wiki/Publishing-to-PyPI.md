@@ -50,7 +50,7 @@ The workflow runs automatically. Check the **Actions** tab for status.
 ## Version scheme
 
 Follow [semver](https://semver.org):
-- `1.x.y` — current (1.0.3 as of Dec 20, 2026)
+- `1.x.y` — current (1.1.1 as of Dec 21, 2026)
 - Bump minor (`0.3.0` → `0.4.0`) for new tools or features
 - Bump patch (`0.3.0` → `0.3.1`) for bug fixes
 
